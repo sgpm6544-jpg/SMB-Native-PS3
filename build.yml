@@ -1,0 +1,31 @@
+name: Build PS3 starter
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ps3dev/ps3dev:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check PS3 toolchain
+        run: |
+          echo "PS3DEV=$PS3DEV"
+          ppu-gcc --version
+
+      - name: Configure and compile
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=ppu-gcc
+          cmake --build build --verbose
+
+      - name: Upload output
+        uses: actions/upload-artifact@v4
+        with:
+          name: smb-native-ps3-starter
+          path: build/smb_native_ps3*
+          if-no-files-found: warn
